@@ -10,13 +10,13 @@
 - **No email needed** to share (anonymous accounts).
 - **Low upkeep**: tips are approved by you before showing, anything reported 3 times hides itself, a daily check emails you only when something needs you, and data refreshes itself every quarter.
 
-**To put it online, follow [SETUP.md](SETUP.md).**
+**Live at https://khaipi715.github.io/rentalspy/** · To switch on "add your rent", follow [SETUP.md](SETUP.md).
 
 ## How it's built
 
 | Part | Tool |
 |---|---|
-| Website | [Astro](https://astro.build), all pages pre-built (static), hosted free on Vercel |
+| Website | [Astro](https://astro.build), all pages pre-built (static), hosted free on GitHub Pages |
 | Database, accounts | [Supabase](https://supabase.com) (Postgres with row-level security) |
 | Map | [MapLibre](https://maplibre.org) with free [OpenFreeMap](https://openfreemap.org) tiles |
 | Public data | `data-pipeline/build_data.py` (rent, crime, addresses, suburb outlines) |
@@ -30,7 +30,7 @@ public/data/streets/  one JSON file per street with every address and its coordi
 supabase/migrations/  the whole database, with all safety rules
 supabase/tests/       database safety tests (25 checks)
 tests/e2e/            browser test of the full flow, against a local stand-in for Supabase
-.github/workflows/    tests, keep-alive, moderation alert, quarterly data refresh
+.github/workflows/    publish to Pages, tests, keep-alive, moderation alert, quarterly data refresh
 ```
 
 ## Developing
@@ -45,7 +45,7 @@ Without Supabase settings the site still works with public data; adding rent is 
 
 ```bash
 npm run data           # re-download public data (needs: pip install openpyxl)
-npm run build          # builds ~1,460 pages into dist/
+npm run build          # builds ~1,460 pages into dist/ (set BASE_PATH=/rentalspy for the GitHub Pages address)
 ```
 
 ### Tests

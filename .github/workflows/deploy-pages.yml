@@ -1,4 +1,5 @@
-# Publishes the site to GitHub Pages (https://<user>.github.io/rentalspy/) on every push to main.
+# Publishes the site to GitHub Pages (https://<user>.github.io/rentalspy/) on every push to main,
+# by building it and pushing the result to the gh-pages branch (Pages serves that branch).
 # To switch on "add your rent", add repository VARIABLES (Settings > Secrets and variables > Actions > Variables):
 #   PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY, PUBLIC_CONTACT_EMAIL
 # and re-run this workflow. With your own domain, also set SITE_URL (e.g. https://rentalspy.au) and BASE_PATH to /
@@ -12,17 +13,16 @@ on:
     types: [completed]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -35,14 +35,16 @@ jobs:
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
           PUBLIC_EMAIL_ENABLED: ${{ vars.PUBLIC_EMAIL_ENABLED }}
         run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Push the built site to the gh-pages branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          cd dist
+          touch .nojekyll   # keep folders that start with "_" (like _astro)
+          # own domain: keep GitHub's CNAME file, or every publish would remove the domain
+          case "$SITE_URL" in ""|*github.io*) ;; *) echo "$SITE_URL" | sed -E 's#^https?://##; s#/.*$##' > CNAME ;; esac
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="rentalspy-bot" -c user.email="actions@users.noreply.github.com" commit -qm "Publish ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
