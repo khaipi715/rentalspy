@@ -1,0 +1,1 @@
+import{t as e}from"./url.mWOZJKDZ.js";import{n as t}from"./reports.B3Y6fQsI.js";var n=document.getElementById(`reports`);t(n,{suburb:n.dataset.suburb,addHref:e+`/add/`,showAddress:!0});

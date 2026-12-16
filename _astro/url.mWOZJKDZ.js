@@ -1,0 +1,1 @@
+var e=`/rentalspy`.replace(/\/$/,``);export{e as t};
