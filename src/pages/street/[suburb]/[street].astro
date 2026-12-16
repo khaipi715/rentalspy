@@ -1,4 +1,5 @@
 ---
+import { BASE } from '../../../lib/url';
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../../layouts/Base.astro';
@@ -24,7 +25,7 @@ const nearby = (streets as any[]).filter((x) => x.sslug === st.sslug && x.slug !
 <Base title={`${st.name}, ${st.suburb} SA ${st.pc}: rent and renter reviews | RentalSpy`} description={`Renting on ${st.name}, ${st.suburb}? New leases in ${st.suburb} cost about ${lt ? money(lt[2]) : '—'} a week${lt ? ` (${qName(lt[0])})` : ''}. See renter ratings for ${st.count} addresses.`}>
   <section class="band">
     <div class="wrap">
-      <div class="crumbs"><a href="/">RentalSpy</a> › <a href={`/suburb/${s.slug}/`}>{s.name}</a> › {st.name}</div>
+      <div class="crumbs"><a href={`${BASE}/`}>RentalSpy</a> › <a href={`${BASE}/suburb/${s.slug}/`}>{s.name}</a> › {st.name}</div>
       <h1>{st.name}, {st.suburb}</h1>
       <p class="lede">{st.count} addresses. Rent below is for new leases across {st.suburb}; renters' own reports for this street are further down.</p>
       <div class="grid2">
@@ -42,25 +43,26 @@ const nearby = (streets as any[]).filter((x) => x.sslug === st.sslug && x.slug !
       <p class="note">Highlighted addresses have renter reports.</p>
       <ul class="addr" id="addr">
         {Object.entries(groups).map(([n, list]) => list.length === 1
-          ? <li><a id={`a-${list[0].id}`} data-n={n} data-u={list[0].u} href={`/place/?id=${list[0].id}&st=${st.sslug}/${st.slug}`}>{label(list[0])}</a></li>
+          ? <li><a id={`a-${list[0].id}`} data-n={n} data-u={list[0].u} href={`${BASE}/place/?id=${list[0].id}&st=${st.sslug}/${st.slug}`}>{label(list[0])}</a></li>
           : <li style="flex-basis:100%"><details><summary style="cursor:pointer;font-weight:700;padding:6px 0">{n} {st.name} <span class="note">({list.length} units)</span></summary>
-              <ul class="addr" style="margin-top:8px">{list.map((a) => <li><a id={`a-${a.id}`} data-n={n} data-u={a.u} href={`/place/?id=${a.id}&st=${st.sslug}/${st.slug}`}>{label(a)}</a></li>)}</ul></details></li>)}
+              <ul class="addr" style="margin-top:8px">{list.map((a) => <li><a id={`a-${a.id}`} data-n={n} data-u={a.u} href={`${BASE}/place/?id=${a.id}&st=${st.sslug}/${st.slug}`}>{label(a)}</a></li>)}</ul></details></li>)}
       </ul>
     </div>
   </section>
   <section class="band">
     <div class="wrap">
       <h2>Nearby streets</h2>
-      <p style="max-width:none">{nearby.map((x, i) => <>{i ? ' · ' : ''}<a href={`/street/${x.sslug}/${x.slug}/`}>{x.name}</a></>)}</p>
-      <p><a href={`/suburb/${s.slug}/`}>All of {s.name}: safety, trends and every street →</a></p>
+      <p style="max-width:none">{nearby.map((x, i) => <>{i ? ' · ' : ''}<a href={`${BASE}/street/${x.sslug}/${x.slug}/`}>{x.name}</a></>)}</p>
+      <p><a href={`${BASE}/suburb/${s.slug}/`}>All of {s.name}: safety, trends and every street →</a></p>
     </div>
   </section>
 </Base>
 <script>
+  import { BASE } from '../../../lib/url';
   import { fillReports } from '../../../lib/reports';
   const box = document.getElementById('reports')!;
   const sub = box.dataset.suburb!, street = box.dataset.street!;
-  fillReports(box, { suburb: sub, street, addHref: `/add/?st=${sub}/${street}`, showAddress: true }).then((stats) => {
+  fillReports(box, { suburb: sub, street, addHref: `${BASE}/add/?st=${sub}/${street}`, showAddress: true }).then((stats) => {
     for (const s of stats || []) document.getElementById('a-' + s.address_id)?.classList.add('has');
   });
   // highlight the number typed in search (?n=12&u=3)

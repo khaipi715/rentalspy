@@ -1,3 +1,4 @@
+import { BASE } from './url';
 import { sb, getStatus, ensureSession, niceError } from './supabase';
 import { esc, money } from './format';
 
@@ -40,7 +41,7 @@ export function entryHtml(e: Entry, mine: boolean, showAddress = false) {
     <div class="row"><b style="font-size:20px">${money(e.rent_week)}<span class="note"> /week${e.dwelling === 'room' ? ' per room' : ''}</span></b>
       <span class="note">${esc(kind(e))} · lease from ${esc(e.lease_year)}${e.still_living ? ' · lives there now' : ''}</span>
       ${mine ? '<span class="pill">Your entry</span>' : ''}${e.hidden ? '<span class="pill bad">Hidden while reviewed</span>' : ''}</div>
-    ${showAddress ? `<div><a href="/place/?id=${esc(e.address_id)}&st=${esc(e.suburb_slug)}/${esc(e.street_slug)}">${esc(e.address_label)}</a></div>` : ''}
+    ${showAddress ? `<div><a href="${BASE}/place/?id=${esc(e.address_id)}&st=${esc(e.suburb_slug)}/${esc(e.street_slug)}">${esc(e.address_label)}</a></div>` : ''}
     <div class="row" style="font-size:15px;column-gap:18px"><span>Condition ${stars(e.rating_condition)}</span><span>Landlord/agent ${stars(e.rating_landlord)}</span><span>Quiet ${stars(e.rating_noise)}</span>${e.rating_clean ? `<span>House cleanliness ${stars(e.rating_clean)}</span>` : ''}</div>
     <div class="row">${yn(e.mould, 'Mould or damp', 'No mould', false)}${yn(e.heating_cooling_ok, 'Heating/cooling works', 'Heating/cooling poor')}${yn(e.repairs_quick, 'Repairs done quickly', 'Slow repairs')}${yn(e.bond_returned, 'Bond returned', 'Bond not fully returned')}${yn(e.pets_allowed, 'Pets allowed', 'No pets')}</div>
     ${comment}
@@ -87,7 +88,7 @@ export function toast(msg: string) {
 /** Fill a renter-reports box: teaser for everyone, full entries if unlocked. */
 export async function fillReports(box: HTMLElement, opts: { suburb: string; street?: string; address?: string; addHref: string; showAddress?: boolean }) {
   if (!sb) {
-    box.innerHTML = `<div class="lock"><h3>Renter reviews are coming</h3><p>This preview isn't connected to the database yet.</p></div>`;
+    box.innerHTML = `<div class="lock"><h3>Renter reviews open soon</h3><p>Soon you'll be able to share what you pay here, in about 30 seconds and with no email, and see what other renters pay and say.</p></div>`;
     return;
   }
   const [stats, status] = await Promise.all([placeStats(opts.suburb, opts.street), getStatus()]);

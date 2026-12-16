@@ -1,4 +1,5 @@
 ---
+import { BASE } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import RentTool from '../../components/RentTool.astro';
 import SearchBox from '../../components/SearchBox.astro';
@@ -24,7 +25,7 @@ const letters = [...new Set(myStreets.map((x) => x.name[0].toUpperCase()))];
 <Base title={`Renting in ${s.name}: rent, safety and renter reviews | RentalSpy`} description={`What new leases cost in ${s.name}${lt ? ` (median ${money(lt[2])} a week, ${qName(lt[0])})` : ''}, by unit or house and bedrooms. Home break-ins, renter ratings and every street.`}>
   <section class="band">
     <div class="wrap">
-      <div class="crumbs"><a href="/">RentalSpy</a> › {s.name}</div>
+      <div class="crumbs"><a href={`${BASE}/`}>RentalSpy</a> › {s.name}</div>
       <h1>{lt ? `Renting in ${s.name}: new leases cost about ${money(lt[2])} a week` : `Renting in ${s.name}`}</h1>
       <p class="lede">{lt ? `Median rent for new leases in ${qName(lt[0])}, compared with ${money(lt[3])} across Adelaide. Pick a type of place to see what to expect.` : 'Too few leases are signed here for the government to publish a median. Renter reports below.'}</p>
       <RentTool suburb={s} />
@@ -89,7 +90,7 @@ const letters = [...new Set(myStreets.map((x) => x.name[0].toUpperCase()))];
       <ul class="alpha">
         {myStreets.map((x, i) => (
           <li id={i === 0 || myStreets[i - 1].name[0].toUpperCase() !== x.name[0].toUpperCase() ? `l-${x.name[0].toUpperCase()}` : undefined}>
-            <a href={`/street/${x.sslug}/${x.slug}/`}>{x.name}</a> <span class="note">{x.count}</span>
+            <a href={`${BASE}/street/${x.sslug}/${x.slug}/`}>{x.name}</a> <span class="note">{x.count}</span>
           </li>
         ))}
       </ul>
@@ -100,14 +101,15 @@ const letters = [...new Set(myStreets.map((x) => x.name[0].toUpperCase()))];
     <div class="wrap">
       <h2>Nearby suburbs</h2>
       <div class="cards">
-        {neighbours.map((x: any) => <a class="card" href={`/suburb/${x.slug}/`}><h3>{x.name}</h3><b style="color:var(--line);font-size:22px">{x.lt ? money(x.lt[2]) : '—'}</b><span class="note"> /week</span></a>)}
+        {neighbours.map((x: any) => <a class="card" href={`${BASE}/suburb/${x.slug}/`}><h3>{x.name}</h3><b style="color:var(--line);font-size:22px">{x.lt ? money(x.lt[2]) : '—'}</b><span class="note"> /week</span></a>)}
       </div>
     </div>
   </section>
 </Base>
 <style>.facts li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--rule); padding-bottom: 6px; }</style>
 <script>
+  import { BASE } from '../../lib/url';
   import { fillReports } from '../../lib/reports';
   const box = document.getElementById('reports')!;
-  fillReports(box, { suburb: box.dataset.suburb!, addHref: '/add/', showAddress: true });
+  fillReports(box, { suburb: box.dataset.suburb!, addHref: BASE + '/add/', showAddress: true });
 </script>

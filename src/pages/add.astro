@@ -1,4 +1,5 @@
 ---
+import { BASE } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import SearchBox from '../components/SearchBox.astro';
 const year = new Date().getFullYear();
@@ -14,10 +15,10 @@ const years = Array.from({ length: 17 }, (_, i) => year - i);
         <h2>Which address?</h2>
         <div id="addr-search"><SearchBox big mode="add" placeholder="Your street, e.g. 12 Adeline Street" /></div>
         <div id="addr-pick" class="hide">
-          <p><b id="pick-street"></b> <a href="/add/" class="note">change</a></p>
+          <p><b id="pick-street"></b> <a href={`${BASE}/add/`} class="note">change</a></p>
           <label class="field">Number<select id="pick-num"></select></label>
         </div>
-        <div id="addr-chosen" class="hide panel"><span class="lbl">Address</span><div id="chosen-label" style="font-size:20px;font-weight:800"></div><a href="/add/" class="note">Change address</a></div>
+        <div id="addr-chosen" class="hide panel"><span class="lbl">Address</span><div id="chosen-label" style="font-size:20px;font-weight:800"></div><a href={`${BASE}/add/`} class="note">Change address</a></div>
       </div>
 
       <form id="form" class="hide" novalidate>
@@ -55,7 +56,7 @@ const years = Array.from({ length: 17 }, (_, i) => year - i);
           <textarea id="comment" maxlength="200" placeholder="e.g. Heater is old, bills are high in winter. Bus stop is right outside."></textarea>
           <span class="hint"><span id="count">0</span>/200. No names, phone numbers, emails or links. Tips are checked before they appear.</span></label>
 
-        <label class="check"><input type="checkbox" id="adult" /> <span>I'm 18 or older, this is my real experience, and I agree to the <a href="/rules/" target="_blank">rules</a> and <a href="/terms/" target="_blank">terms</a>.</span></label>
+        <label class="check"><input type="checkbox" id="adult" /> <span>I'm 18 or older, this is my real experience, and I agree to the <a href={`${BASE}/rules/`} target="_blank">rules</a> and <a href={`${BASE}/terms/`} target="_blank">terms</a>.</span></label>
         <p class="warn hide" id="err" role="alert"></p>
         <button class="btn" type="submit" id="submit" style="width:100%;margin-top:8px">Share and unlock</button>
         <p class="note" style="margin-top:8px">No email needed. We save a private key in this browser so you can edit or delete your entry later on My places.</p>
@@ -65,15 +66,16 @@ const years = Array.from({ length: 17 }, (_, i) => year - i);
         <div class="lock" style="border-style:solid">
           <h2>Thank you. Everything is unlocked.</h2>
           <p>You can now see what every renter pays and says, across all suburbs.</p>
-          <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="seePlace" href="/">See this place</a><a class="btn ghost" id="seeSuburb" href="/">See the whole suburb</a><a class="btn ghost" href="/add/">Add another place</a></p>
+          <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="seePlace" href={`${BASE}/`}>See this place</a><a class="btn ghost" id="seeSuburb" href={`${BASE}/`}>See the whole suburb</a><a class="btn ghost" href={`${BASE}/add/`}>Add another place</a></p>
         </div>
         <p style="margin-top:18px">Know someone renting nearby? Every rent shared makes this more useful. <button class="btn ghost small" id="share-btn" type="button">Copy a link to share</button></p>
       </div>
-      <div id="offline" class="hide warn">This copy of RentalSpy isn't connected to its database yet, so entries can't be saved.</div>
+      <div id="offline" class="hide warn">Sharing your rent opens very soon. Until then, search any address on the home page to see what new leases cost.</div>
     </div>
   </section>
 </Base>
 <script>
+  import { BASE } from '../lib/url';
   import { sb, ensureSession, niceError } from '../lib/supabase';
   import { esc } from '../lib/format';
   import { toast as toastSafe } from '../lib/reports';
@@ -87,7 +89,7 @@ const years = Array.from({ length: 17 }, (_, i) => year - i);
 
   async function loadStreet() {
     if (!/^[a-z0-9-]+$/.test(sub || '') || !/^[a-z0-9-]+$/.test(street || '')) return false;
-    const r = await fetch(`/data/streets/${sub}/${street}.json`);
+    const r = await fetch(`${BASE}/data/streets/${sub}/${street}.json`);
     if (!r.ok) return false;
     sd = await r.json();
     return true;
@@ -146,7 +148,7 @@ const years = Array.from({ length: 17 }, (_, i) => year - i);
   const clearErr = () => $('err').classList.add('hide');
   $('form').addEventListener('input', clearErr);
   $('form').addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button[type=button]')) clearErr(); });
-  if (!sb) { $('offline').classList.remove('hide'); $<HTMLButtonElement>('submit').disabled = true; }
+  if (!sb) { $('offline').classList.remove('hide'); $<HTMLButtonElement>('submit').disabled = true; $('step-address').classList.add('hide'); $('form').classList.add('hide'); }
 
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -181,8 +183,8 @@ const years = Array.from({ length: 17 }, (_, i) => year - i);
         const cm = await sb!.from('comments').insert({ entry_id: ins.data.id, body: text });
         if (cm.error) toastSafe('Your rent was saved, but the tip was not: ' + niceError(cm.error));
       }
-      ($('seePlace') as HTMLAnchorElement).href = `/place/?id=${encodeURIComponent(addr.id)}&st=${encodeURIComponent(st)}`;
-      ($('seeSuburb') as HTMLAnchorElement).href = `/suburb/${sub}/`;
+      ($('seePlace') as HTMLAnchorElement).href = `${BASE}/place/?id=${encodeURIComponent(addr.id)}&st=${encodeURIComponent(st)}`;
+      ($('seeSuburb') as HTMLAnchorElement).href = `${BASE}/suburb/${sub}/`;
       $('form').classList.add('hide'); $('step-address').classList.add('hide'); $('done').classList.remove('hide');
       document.getElementById('nav-me')?.classList.remove('hide');
       scrollTo(0, 0);
@@ -191,6 +193,6 @@ const years = Array.from({ length: 17 }, (_, i) => year - i);
     } finally { btn.disabled = false; btn.textContent = 'Share and unlock'; }
   });
   $('share-btn').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(location.origin + '/'); toastSafe('Link copied. Thanks for spreading the word!'); } catch { toastSafe(location.origin + '/'); }
+    try { await navigator.clipboard.writeText(location.origin + BASE + '/'); toastSafe('Link copied. Thanks for spreading the word!'); } catch { toastSafe(location.origin + BASE + '/'); }
   });
 </script>

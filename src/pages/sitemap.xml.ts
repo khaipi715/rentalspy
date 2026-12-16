@@ -1,8 +1,9 @@
+import { BASE } from '../lib/url';
 import suburbs from '../data/suburbs.json';
 import streets from '../data/streets.json';
 
 export function GET() {
-  const site = (import.meta.env.PUBLIC_SITE_URL || 'https://example.com').replace(/\/$/, '');
+  const site = (import.meta.env.PUBLIC_SITE_URL || 'https://example.com').replace(/\/$/, '') + BASE;
   const paths = ['/', '/about/', '/rules/', '/add/',
     ...suburbs.map((s: any) => `/suburb/${s.slug}/`),
     ...(streets as any[]).map((s) => `/street/${s.sslug}/${s.slug}/`)];

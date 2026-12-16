@@ -19,6 +19,7 @@ const pts = Object.entries(landmarks).filter(([k]) => k !== 'cbd').map(([k, v]) 
   </div>
 </div>
 <script>
+  import { BASE } from '../lib/url';
   import maplibregl from '../lib/maplibre';
   const COL = ['#dcebf5', '#a9cde6', '#6aa8d2', '#2f7bb3', '#174f7a'];
   for (const root of document.querySelectorAll<HTMLElement>('.suburb-map')) {
@@ -39,7 +40,7 @@ const pts = Object.entries(landmarks).filter(([k]) => k !== 'cbd').map(([k, v]) 
       geo.features.forEach((f: any) => f.geometry.coordinates[0].forEach((c: [number, number]) => b.extend(c)));
       map.fitBounds(b, { padding: 20, animate: false });
     });
-    map.on('click', 'sub-fill', (e) => { const f = e.features?.[0]; if (f) location.href = `/suburb/${f.properties!.slug}/`; });
+    map.on('click', 'sub-fill', (e) => { const f = e.features?.[0]; if (f) location.href = `${BASE}/suburb/${f.properties!.slug}/`; });
     map.on('mouseenter', 'sub-fill', () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', 'sub-fill', () => (map.getCanvas().style.cursor = ''));
   }

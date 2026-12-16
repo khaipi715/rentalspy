@@ -1,4 +1,5 @@
 ---
+import { BASE, LIVE } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import SearchBox from '../components/SearchBox.astro';
 import SuburbMap from '../components/SuburbMap.astro';
@@ -20,7 +21,7 @@ const cards = [...suburbs].map((s: any) => ({ ...s, lt: fresh(s.rent['all|Total'
         <SearchBox big />
         <p class="proof" id="proof"></p>
       </div>
-      <a class="panel headline" href={`/suburb/${focus.slug}/`}>
+      <a class="panel headline" href={`${BASE}/suburb/${focus.slug}/`}>
         <div class="lbl">Mawson Lakes, new leases {qName(ft[0] as string)}</div>
         <div class="big">{money(ft[2] as number)}<small> /week</small></div>
         <div class="facts">
@@ -41,7 +42,7 @@ const cards = [...suburbs].map((s: any) => ({ ...s, lt: fresh(s.rent['all|Total'
         <div class="card"><h3>2. See the expected rent</h3><p>What new leases cost for that suburb, unit or house, by bedrooms, from government bond data. Plus safety and how far to the train and uni.</p></div>
         <div class="card"><h3>3. Add yours, unlock everyone's</h3><p>Share the rent you pay in about 30 seconds, no email needed, and you can see what every renter pays and says.</p></div>
       </div>
-      <p style="margin-top:20px"><a class="btn" href="/add/">Add your rent in 30 seconds</a></p>
+      <p style="margin-top:20px">{LIVE ? <a class="btn" href={`${BASE}/add/`}>Add your rent in 30 seconds</a> : <b>Sharing your rent opens soon. Until then, search any address to see what new leases cost.</b>}</p>
     </div>
   </section>
 
@@ -52,7 +53,7 @@ const cards = [...suburbs].map((s: any) => ({ ...s, lt: fresh(s.rent['all|Total'
       <SuburbMap suburbs={suburbs} landmarks={meta.landmarks as any} focus={meta.focus} />
       <div class="cards" style="margin-top:24px">
         {cards.map((s: any) => (
-          <a class="card" href={`/suburb/${s.slug}/`}>
+          <a class="card" href={`${BASE}/suburb/${s.slug}/`}>
             <h3>{s.name}</h3>
             <div style="font-size:28px;font-weight:800;color:var(--line)">{s.lt ? money(s.lt[2]) : '—'}<span class="note"> /week</span></div>
             <div class="note">{s.addresses.toLocaleString('en-AU')} addresses · {s.crime.breakins} home break-ins last year</div>
@@ -77,7 +78,7 @@ const cards = [...suburbs].map((s: any) => ({ ...s, lt: fresh(s.rent['all|Total'
           <li>Anything reported by 3 people is hidden until we check it.</li>
           <li>You can delete your entries and your account any time.</li>
         </ul>
-        <p><a href="/rules/">Read the full rules</a></p>
+        <p><a href={`${BASE}/rules/`}>Read the full rules</a></p>
       </div>
     </div>
   </section>

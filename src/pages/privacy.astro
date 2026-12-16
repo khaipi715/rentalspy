@@ -1,4 +1,5 @@
 ---
+import { BASE } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
 import { CONTACT } from '../lib/contact';
@@ -18,7 +19,7 @@ import { CONTACT } from '../lib/contact';
     <h2>Who stores it</h2>
     <p>Entries are stored with Supabase (database), and the website is hosted by our web host. Maps load from OpenFreeMap. These providers only process data to run the service.</p>
     <h2>Deleting your data</h2>
-    <p>Go to <a href="/me/">My places</a> to delete single entries or your whole account. Deleting your account removes everything you've shared.</p>
+    <p>Go to <a href={`${BASE}/me/`}>My places</a> to delete single entries or your whole account. Deleting your account removes everything you've shared.</p>
     <h2>Contact</h2>
     <p>{CONTACT ? <>Questions: <a href={`mailto:${CONTACT}`}>{CONTACT}</a></> : 'Use the Report a problem page.'}</p>
   </Prose>

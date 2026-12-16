@@ -25,6 +25,7 @@ import Base from '../layouts/Base.astro';
   </section>
 </Base>
 <script>
+  import { BASE } from '../lib/url';
   import { sb, getStatus, niceError } from '../lib/supabase';
   import { esc, money } from '../lib/format';
   import { toast } from '../lib/reports';
@@ -50,7 +51,7 @@ import Base from '../layouts/Base.astro';
   });
   $('lf').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const { error } = await sb!.auth.signInWithOtp({ email: ($('em') as HTMLInputElement).value.trim(), options: { emailRedirectTo: location.origin + '/admin/' } });
+    const { error } = await sb!.auth.signInWithOtp({ email: ($('em') as HTMLInputElement).value.trim(), options: { emailRedirectTo: location.origin + BASE + '/admin/' } });
     $('lm').textContent = error ? niceError(error) : 'Check your inbox for the sign-in link.';
   });
   load();

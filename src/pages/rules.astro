@@ -1,4 +1,5 @@
 ---
+import { BASE } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
 ---
@@ -29,6 +30,6 @@ import Prose from '../components/Prose.astro';
     </ul>
     <h2>Rewards</h2>
     <p>If we ever run a prize draw or offer anything for sharing, it's given whether your rating is good or bad, and we say so on the page.</p>
-    <p><a href="/report-a-problem/">Report a problem with an entry</a></p>
+    <p><a href={`${BASE}/report-a-problem/`}>Report a problem with an entry</a></p>
   </Prose>
 </Base>

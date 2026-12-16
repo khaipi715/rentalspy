@@ -1,4 +1,5 @@
 ---
+import { BASE } from '../lib/url';
 import Base from '../layouts/Base.astro';
 // Saving an email needs a working email sender in Supabase (see SETUP.md, step 7). Until then the option is hidden.
 const emailOn = import.meta.env.PUBLIC_EMAIL_ENABLED === 'true';
@@ -7,7 +8,7 @@ const emailOn = import.meta.env.PUBLIC_EMAIL_ENABLED === 'true';
   <section class="band">
     <div class="narrow">
       <h1>My places</h1>
-      <div id="none" class="hide"><p>You haven't added anything from this browser yet.</p><a class="btn" href="/add/">Add your rent</a></div>
+      <div id="none" class="hide"><p>You haven't added anything from this browser yet.</p><a class="btn" href={`${BASE}/add/`}>Add your rent</a></div>
       <div id="list" style="display:grid;gap:12px"></div>
 
       <div id="account" class="hide" style="margin-top:36px">
@@ -22,13 +23,14 @@ const emailOn = import.meta.env.PUBLIC_EMAIL_ENABLED === 'true';
         <h2 style="margin-top:36px">Delete everything</h2>
         <p>This permanently deletes your account, all your entries and tips. It can't be undone.</p>
         <button class="btn ghost" id="del" type="button">Delete my account and entries</button>
-        <p id="adminLink" class="hide" style="margin-top:28px"><a class="btn ghost" href="/admin/">Open moderation</a></p>
+        <p id="adminLink" class="hide" style="margin-top:28px"><a class="btn ghost" href={`${BASE}/admin/`}>Open moderation</a></p>
       </div>
-      <div id="offline" class="hide warn">This copy of RentalSpy isn't connected to its database yet.</div>
+      <div id="offline" class="hide warn">Sharing your rent opens soon. Your places will show here.</div>
     </div>
   </section>
 </Base>
 <script>
+  import { BASE } from '../lib/url';
   import { sb, getStatus, niceError } from '../lib/supabase';
   import { entryHtml, toast, type Entry } from '../lib/reports';
   const $ = (id: string) => document.getElementById(id)!;
@@ -58,14 +60,14 @@ const emailOn = import.meta.env.PUBLIC_EMAIL_ENABLED === 'true';
     e.preventDefault();
     const email = ($('email') as HTMLInputElement).value.trim();
     const { data: s } = await sb!.auth.getSession();
-    const { error } = s.session ? await sb!.auth.updateUser({ email }) : await sb!.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/me/' } });
+    const { error } = s.session ? await sb!.auth.updateUser({ email }) : await sb!.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + BASE + '/me/' } });
     $('emailMsg').textContent = error ? niceError(error) : 'Check your inbox and click the link to confirm.';
   });
   document.getElementById('signin')?.addEventListener('click', async (e) => {
     e.preventDefault();
     const email = prompt('Your email');
     if (!email) return;
-    const { error } = await sb!.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/me/', shouldCreateUser: false } });
+    const { error } = await sb!.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + BASE + '/me/', shouldCreateUser: false } });
     toast(error ? niceError(error) : 'Check your inbox for a sign-in link.');
   });
   $('del').addEventListener('click', async () => {
@@ -73,7 +75,7 @@ const emailOn = import.meta.env.PUBLIC_EMAIL_ENABLED === 'true';
     const { error } = await sb!.rpc('delete_my_account');
     if (error) return toast(niceError(error));
     await sb!.auth.signOut();
-    location.href = '/';
+    location.href = BASE + '/';
   });
   load();
 </script>
