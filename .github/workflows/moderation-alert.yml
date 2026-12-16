@@ -15,6 +15,7 @@ jobs:
           URL: ${{ secrets.SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Database not set up yet (no SUPABASE_URL / SUPABASE_ANON_KEY secrets). Nothing to check."; exit 0; fi
           R=$(curl -fsS -X POST "$URL/rest/v1/rpc/moderation_pending" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{}')
           echo "$R"
           TIPS=$(echo "$R" | python3 -c 'import json,sys;print(json.load(sys.stdin)["tips"])')

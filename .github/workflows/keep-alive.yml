@@ -14,4 +14,5 @@ jobs:
           URL: ${{ secrets.SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Database not set up yet (no SUPABASE_URL / SUPABASE_ANON_KEY secrets). Nothing to do."; exit 0; fi
           curl -fsS -X POST "$URL/rest/v1/rpc/site_stats" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{}'

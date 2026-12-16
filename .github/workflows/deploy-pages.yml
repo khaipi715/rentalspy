@@ -6,6 +6,10 @@ name: Publish site
 on:
   push:
     branches: [main]
+  # data refreshes are committed by GitHub's bot, which doesn't trigger 'push' workflows, so publish after them too
+  workflow_run:
+    workflows: ["Refresh public data"]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
